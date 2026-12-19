@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c08">
+  <meta name="description" content="Редактор фото с кислотными палитрами, формами и печатными текстурами.">
+  <title>ACID — фоторедактор</title>
+  <link rel="stylesheet" href="style.css?v=one-line">
+  <script src="editor.js?v=paper-relief" defer></script>
+  <script src="card.js?v=silent-card" defer></script>
+</head>
+<body>
+  <div class="page-ink" aria-hidden="true"></div>
+  <header class="masthead">
+    <div class="topbar">
+      <div class="site-heading">
+        <h1 id="wordmark" aria-label="ACID">
+          <svg class="logo-word" viewBox="0 0 392 112" aria-hidden="true" focusable="false">
+            <defs>
+              <path id="acid-glyphs" fill-rule="evenodd" d="M16 91 55 22 Q59 16 66 16 H90 Q97 16 101 23 L136 89 Q138 94 132 95 H114 Q109 95 106 90 L99 76 H54 L46 91 Q44 95 38 95 H20 Q14 95 16 91Z M65 58 H90 L78 32Z M242 44 H226 Q221 44 219 40 Q212 31 193 31 Q165 31 165 56 Q165 81 193 81 Q212 81 219 71 Q221 67 226 67 H242 Q246 67 244 73 Q235 98 193 98 Q138 98 138 56 Q138 14 193 14 Q234 14 244 38 Q247 44 242 44Z M256 23 Q256 16 263 16 H275 Q282 16 282 23 V89 Q282 96 275 96 H263 Q256 96 256 89Z M297 23 Q297 16 304 16 H329 Q380 16 380 56 Q380 96 329 96 H304 Q297 96 297 89Z M322 35 V77 H329 Q355 77 355 56 Q355 35 329 35Z"/>
+              <filter id="acid-logo-halo" x="-14%" y="-50%" width="128%" height="200%">
+                <feGaussianBlur stdDeviation="3.3"/>
+              </filter>
+              <filter id="acid-logo-soft" x="-9%" y="-35%" width="118%" height="170%">
+                <feGaussianBlur stdDeviation="1.25"/>
+              </filter>
+              <filter id="acid-logo-ink-falloff">
+                <feMorphology operator="erode" radius="6"/>
+                <feGaussianBlur stdDeviation="3"/>
+              </filter>
+              <pattern id="acid-logo-dots" width="6.4" height="6.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <circle cx="3.2" cy="3.2" r="2.87" fill="white"/>
+              </pattern>
+              <mask id="acid-logo-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="392" height="112">
+                <use href="#acid-glyphs" fill="white" stroke="white" stroke-width="24" stroke-linejoin="round" filter="url(#acid-logo-halo)"/>
+                <use href="#acid-glyphs" fill="#b5b5b5" filter="url(#acid-logo-ink-falloff)"/>
+              </mask>
+              <mask id="acid-logo-screen" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="392" height="112">
+                <rect width="392" height="112" fill="url(#acid-logo-dots)"/>
+              </mask>
+              <radialGradient id="acid-logo-light">
+                <stop offset="0" stop-color="#fcffd0"/>
+                <stop offset=".38" stop-color="#eaff33"/>
+                <stop offset=".76" stop-color="#aaff00" stop-opacity=".98"/>
+                <stop offset="1" stop-color="#b3ff00" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <use href="#acid-glyphs" fill="#b5ec00" stroke="#c7ff13" stroke-width="13" stroke-linejoin="round" filter="url(#acid-logo-halo)" opacity=".48"/>
+            <use href="#acid-glyphs" fill="#101305" stroke="#efff79" stroke-width="4.3" stroke-linejoin="round" filter="url(#acid-logo-soft)"/>
+            <use href="#acid-glyphs" class="logo-lettering" fill="#080a04"/>
+            <g class="logo-halftone" mask="url(#acid-logo-mask)">
+              <g mask="url(#acid-logo-screen)">
+                <rect width="392" height="112" fill="#c2ff25"/>
+                <ellipse class="logo-shine" cx="70" cy="27" rx="109" ry="60" fill="url(#acid-logo-light)"/>
+              </g>
+            </g>
+          </svg>
+        </h1>
+        <nav class="site-nav" aria-label="Разделы ACID">
+          <a id="editor-link" href="#editor" aria-current="page">Редактор</a>
+          <a id="card-link" href="#card">Визитка</a>
+        </nav>
+      </div>
+      <div class="toolbar" id="editor-toolbar">
+        <button class="button upload" id="upload" type="button"><span data-icon="upload"></span>Загрузить фото</button>
+        <input id="file" type="file" accept="image/*" hidden>
+        <div class="toolbar-actions">
+          <div class="download-control" id="download-control">
+            <button class="button download" id="download" type="button" aria-expanded="false" aria-controls="download-options" disabled><span data-icon="download"></span><span>Скачать</span></button>
+            <div class="download-options" id="download-options" role="group" aria-label="Формат файла" hidden>
+              <button type="button" data-export="png">PNG</button>
+              <button type="button" data-export="jpeg">JPEG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="editor-view">
+    <div class="workspace">
+      <section class="preview" aria-label="Предпросмотр фото">
+        <div class="preview-header">
+          <div class="preview-title"><span data-icon="frame"></span><span class="preview-text">Предпросмотр</span></div>
+          <div class="preview-actions">
+            <button class="button compare" id="compare" type="button" aria-pressed="false" hidden><span data-icon="compare"></span>До / После</button>
+          </div>
+        </div>
+        <div class="stage stage-empty" id="stage">
+          <div class="photo" id="photo" hidden>
+            <canvas id="canvas" aria-label="Обработанное фото"></canvas>
+            <div class="overlay" id="overlay" aria-hidden="true"></div>
+            <span class="photo-label" id="view-label">После</span>
+          </div>
+          <div class="empty" id="empty">
+            <p class="empty-title">Перетащите<br>фото сюда</p>
+            <button class="button empty-upload" id="empty-upload" type="button"><span data-icon="upload"></span>Выбрать файл</button>
+          </div>
+          <div class="drop-cover" id="drop-cover" hidden><span data-icon="upload"></span>Отпустите фото</div>
+        </div>
+        <div class="preview-footer" id="preview-footer" hidden>
+          <span class="file-info"><span data-icon="image"></span><span id="filename"></span></span>
+          <span id="dimensions"></span>
+        </div>
+      </section>
+
+      <div class="settings-host">
+        <aside class="settings" id="settings" aria-labelledby="tools-heading">
+          <div class="tools-header">
+            <h2 id="tools-heading">Инструменты</h2>
+          </div>
+          <div class="tool-tabs" id="tool-tabs" role="tablist" aria-label="Настройки фото">
+            <button id="color-tab" type="button" role="tab" aria-controls="color-panel" aria-selected="true"><span data-icon="palette"></span>Цвет</button>
+            <button id="forms-tab" type="button" role="tab" aria-controls="forms-panel" aria-selected="false" tabindex="-1"><span data-icon="shapes"></span>Формы</button>
+            <button id="textures-tab" type="button" role="tab" aria-controls="textures-panel" aria-selected="false" tabindex="-1"><span data-icon="texture"></span>Текстуры</button>
+          </div>
+          <div class="tool-content" id="tool-content" role="region" aria-label="Настройки выбранной вкладки" tabindex="0">
+            <section id="color-panel" role="tabpanel" aria-labelledby="color-tab">
+              <div class="section-body">
+                <div class="field-title">Палитра</div>
+                <div class="presets" id="presets"></div>
+                <div class="colors" id="colors"></div>
+                <label class="slider"><span>Мягкость переходов <output id="softness-value">0%</output></span><input id="softness" type="range" min="0" max="100" value="0"></label>
+              </div>
+            </section>
+
+            <section id="forms-panel" role="tabpanel" aria-labelledby="forms-tab" hidden>
+              <div class="section-body">
+                <div class="add-shapes">
+                  <button class="button" type="button" data-add-shape="ellipse" disabled><span data-icon="circle"></span>Круг</button>
+                  <button class="button" type="button" data-add-shape="rectangle" disabled><span data-icon="square"></span>Прямоугольник</button>
+                  <button class="button" type="button" data-add-shape="triangle" disabled><span data-icon="triangle"></span>Треугольник</button>
+                  <button class="button" type="button" data-add-shape="star" disabled><span data-icon="star"></span>Звезда</button>
+                </div>
+                <button class="button clear-shapes" id="clear-shapes" type="button" disabled><span data-icon="trash"></span>Убрать все формы</button>
+                <div class="shape-list" id="shapes"></div>
+                <div class="shape-settings" id="shape-settings" hidden>
+                  <div class="star-settings" id="star-settings" hidden>
+                    <label class="slider"><span>Число лучей <output id="star-points-value">5</output></span><input id="star-points" type="range" min="3" max="12" value="5"></label>
+                    <label class="slider"><span>Толщина лучей <output id="star-thickness-value">48%</output></span><input id="star-thickness" type="range" min="15" max="85" value="48"></label>
+                  </div>
+                  <div class="field-title">Палитра формы</div>
+                  <div class="colors" id="shape-colors"></div>
+                  <label class="slider"><span>Мягкость переходов <output id="shape-softness-value">0%</output></span><input id="shape-softness" type="range" min="0" max="100" value="0"></label>
+                </div>
+                <p class="hint">Фигуру можно вывести за край фото. Потяните за маркер, чтобы изменить размер, или нажмите вне фигуры, чтобы снять выделение.</p>
+              </div>
+            </section>
+
+            <section id="textures-panel" role="tabpanel" aria-labelledby="textures-tab" hidden>
+              <div class="section-body texture-list" id="textures"></div>
+            </section>
+          </div>
+          <button id="reset" class="reset" type="button"><span data-icon="reset"></span>Сбросить настройки</button>
+        </aside>
+      </div>
+    </div>
+    <section class="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Сделано в ACID</h2>
+      <div class="published-works" id="published-examples" role="region" aria-labelledby="examples-title" tabindex="0">
+        <div class="works-track">
+          <div class="works-strip">
+            <figure class="published-work">
+              <img src="work-pink.jpg" width="1004" height="1320" loading="lazy" decoding="async" alt="Розовый зернистый портрет в полный рост">
+            </figure>
+            <figure class="published-work">
+              <img src="work-triangle.jpg" width="990" height="1320" loading="lazy" decoding="async" alt="Фиолетовый портрет с печатными точками и розовым треугольником">
+            </figure>
+            <figure class="published-work">
+              <img src="work-y2k.png" width="420" height="620" loading="lazy" decoding="async" alt="Портрет в чёрных очках с лаймовым топом и синим кругом">
+            </figure>
+            <figure class="published-work">
+              <img src="work-stars.jpg" width="990" height="1320" loading="lazy" decoding="async" alt="Портрет с телефоном и цветными звёздами">
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <main class="card-view" id="card-view" aria-labelledby="card-name" hidden>
+    <figure class="card-portrait">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="sofi-portrait.jpg">
+        <img src="sofi-spin.gif" width="420" height="620" alt="Софи в чёрных очках и лаймовом топе" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+    <div class="card-info">
+      <h2 class="card-name" id="card-name" aria-label="Софи">
+        <svg class="logo-word" viewBox="0 0 392 112" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="sofi-glyphs" fill-rule="evenodd" d="M92 42H76Q71 42 68 38Q62 30 48 30Q29 30 29 56Q29 81 49 81Q62 81 68 73Q71 69 76 69H92Q97 69 95 75Q86 98 48 98Q8 98 8 56Q8 14 48 14Q86 14 95 36Q97 42 92 42Z M145 14Q193 14 193 56Q193 98 145 98Q98 98 98 56Q98 14 145 14Z M145 33Q122 33 122 56Q122 79 145 79Q168 79 168 56Q168 33 145 33Z M244 10H255Q260 10 260 15V22Q304 23 304 56Q304 88 260 90V97Q260 102 255 102H244Q238 102 238 97V90Q195 88 195 56Q195 23 238 22V15Q238 10 244 10Z M238 40Q217 42 217 56Q217 70 238 72Z M260 40V72Q282 70 282 56Q282 42 260 40Z M313 17H327Q332 17 332 22V65L361 22Q365 17 372 17H381Q386 17 386 22V90Q386 95 381 95H368Q362 95 362 90V49L334 90Q330 95 324 95H313Q308 95 308 90V22Q308 17 313 17Z"/>
+            <mask id="sofi-logo-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="392" height="112">
+              <use href="#sofi-glyphs" fill="white" stroke="white" stroke-width="24" stroke-linejoin="round" filter="url(#acid-logo-halo)"/>
+              <use href="#sofi-glyphs" fill="#929292" filter="url(#acid-logo-ink-falloff)"/>
+            </mask>
+          </defs>
+          <use href="#sofi-glyphs" fill="#b5ec00" stroke="#bcf419" stroke-width="11" stroke-linejoin="round" filter="url(#acid-logo-halo)" opacity=".28"/>
+          <use href="#sofi-glyphs" fill="#101305" stroke="#f1ff97" stroke-width="3.8" stroke-linejoin="round" filter="url(#acid-logo-soft)"/>
+          <use href="#sofi-glyphs" class="logo-lettering" fill="#080a04"/>
+          <g class="logo-halftone" mask="url(#sofi-logo-mask)">
+            <g mask="url(#acid-logo-screen)">
+              <rect width="392" height="112" fill="#c6ff43"/>
+              <ellipse class="logo-shine" cx="70" cy="27" rx="109" ry="60" fill="url(#acid-logo-light)"/>
+            </g>
+          </g>
+        </svg>
+      </h2>
+      <p class="card-role">Графический дизайнер</p>
+      <p class="card-description">работаю, учусь и кайфую от жизни!</p>
+      <ul class="card-socials" aria-label="Социальные сети Софи">
+        <li><a href="https://t.me/soofaa30" target="_blank" rel="noopener noreferrer"><span>Telegram</span><span>@soofaa30</span></a></li>
+        <li><a href="https://www.instagram.com/sleafiii/" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span>@sleafiii</span></a></li>
+      </ul>
+    </div>
+  </main>
+  <footer class="site-credit">Сгенерировано ИИ</footer>
+  <p class="toast" id="notice" role="status" hidden></p>
+</body>
+</html>
